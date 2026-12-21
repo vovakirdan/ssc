@@ -1,252 +1,79 @@
-# ZeroID: Absolutely Secret Chat
+# ZeroID · Secret Chat
 
-> Desktop v3: [protocol, diagnostics and validation](docs/DESKTOP_PROTOCOL.md). Both participants must update; older invitations are unsupported.
+**[Start a chat in your browser](https://connect.vovakirdan.ru/) · [Download for Windows or Linux](https://github.com/vovakirdan/ssc/releases/latest) · [На русском](README.ru.md)**
 
-![Rust](https://img.shields.io/badge/-Rust-000000?style=flat-square&logo=rust)
+ZeroID is a private chat for two people. Send one invitation link, compare a code and talk without creating an account. Either person can use a browser on a phone or computer. The desktop app can also connect by QR code.
 
-## [🇷🇺](./README.ru.md)
+![A temporary chat with a countdown, reactions and a shared route file](screenshots/chat-v4.png)
 
-**ZeroID** is an absolutely secret chat for secure communication without registration, authorization, or tracking. Your device is the server, so no one can access your correspondence or message history.
+*The interface is in Russian. The screenshots use a sample conversation.*
 
-## Table of Contents 📚
+## Start a temporary chat
 
-- [Key Features](#key-features-)
-- [Supported Platforms](#supported-platforms-)
-- [Screenshots](#screenshots-)
-- [Tech Stack](#tech-stack-️) 
-  - [Frontend](#frontend-)
-  - [Backend (Core)](#backend-core-️)
-- [Key Security Aspects](#key-security-aspects-)
-  - [What Has Already Been Done for Security](#what-has-already-been-done-for-security-and-why)
-  - [What Still Needs to Be Done for Security](#what-still-needs-to-be-done-for-security)
-- [Project Structure](#project-structure-)
-- [Build and Run](#build-and-run-)
-- [Security](#security-)
-- [Future Plans](#future-plans-)
-- [Contributing](#contributing-)
+1. Open [Secret Chat](https://connect.vovakirdan.ru/) and select **Создать чат** (Create chat). Keep the tab open.
+2. Send the link privately to one person. They have **5 minutes** to select **Войти** (Join). Opening the preview alone leaves the invitation available.
+3. **Compare the entire code** in person or over a call where you recognise the other person. If any part differs, leave and start over. Both people must confirm the match before they can send messages.
 
-## Key Features 🚀
+The countdown shows how much of the **one-hour session** remains. To leave early, use the arrow or **Выйти** in the header and confirm. Refreshing or closing the tab ends your session. You cannot reopen the link to recover the conversation.
 
-- 🔒 **P2P Encryption** based on WebRTC and X25519, ChaCha20-Poly1305, HKDF cryptography.
-- 🚫 **No Servers**: the application is completely decentralized and works without external backends.
-- 🕵️‍♂️ **Complete Anonymity**: no registration, no authorization, no message history on third-party servers.
-- ⚡ **High Speed and Reliability**: peer-to-peer connection with minimal latency.
+<p align="center">
+  <img src="screenshots/web-v4.png" width="62%" alt="Create a chat in the browser">
+  <img src="screenshots/mobile-v4.png" width="28%" alt="Light theme on a phone-sized screen with the exit arrow and timer">
+</p>
 
-## Supported Platforms 💻
+## Messages and files
 
-- 🖥️ Windows
-- 🍎 macOS
-- 🐧 Linux
+- Send text, photos, videos and files up to **100 MiB each**. Photos and voice messages up to **5 MiB** can arrive automatically. Other attachments require acceptance. Each chat has a **200 MiB** attachment buffer. Save anything you need before leaving.
+- Record up to **5 minutes** of audio, listen back, then send or discard it. Hiding the window stops recording. Received audio never plays automatically.
+- Pick one of six reactions per message. The random name above incoming messages is a local nickname for this conversation. It tells you nothing about the other person's identity.
+- Switch between light, dark and system themes. Use the eye icon to hide the conversation and the info icon to read about encryption.
 
-Android and iOS support is planned for the future.
+**Check files before sharing.** ZeroID preserves the bytes it receives from the file picker. Photo metadata can reveal location, time, date or identity.
 
-## Screenshots 📸
+## Desktop connections
 
-The application interface is the same across all platforms.
+Download the x64 archive for your system from [Releases](https://github.com/vovakirdan/ssc/releases/latest). Extract it and run `ssc.exe` on Windows or make `ssc.AppImage` executable and run it on Linux. Each archive has a matching SHA-256 file. Both participants need protocol v4 clients (0.4.x). Invitations from 0.3.x are incompatible.
 
-### 🏠 Welcome Screen
-![Welcome Screen](screenshots/win_welcome.png)
+<details>
+<summary>See the desktop connection options</summary>
 
-Welcome to ZeroID! Here you can start secure communication. Choose a connection method:
-- **Create QR Code** — to initiate a connection
-- **Scan QR Code** — to connect to your peer
+![Desktop connection screen with link, temporary chat and manual QR options](screenshots/desktop-v4.png)
 
-### Create/Accept Offer
+</details>
 
-At this stage, you can create an offer or accept an offer from your peer.
-![Create/Accept Offer](screenshots/win_choose_way.png)
+| Who is joining? | Choose on desktop |
+| --- | --- |
+| Someone with a browser | **Временный чат без установки** creates the temporary link described above. |
+| Another desktop user | **По короткой ссылке** exchanges the connection details automatically. |
+| Two desktop users exchanging details manually | **Создать приглашение** and **Принять приглашение** let you share the offer by QR or text and send the answer back. |
 
-### 🔗 Creating a QR Code
-![Creating QR Code](screenshots/android_generateQR.png)
+Temporary rooms include limited guest access to the project's TURN relay. For ordinary desktop connections, the generic app first tries direct connectivity with STUN. If your networks require a relay, choose **Свои серверы** in Settings to use your own TURN, or enter a one-use activation code from the operator and select **Активировать**. The code expires after seven days and activates one installation for future connections. [Personal installers](scripts/packaging/README.md) activate automatically.
 
-Create a unique QR code for your peer. This code contains encrypted information for establishing a secure connection. Show it to your peer for scanning.
-> You can also share the generated QR code link to establish a connection.
+## Privacy and trust
 
-### 📱 Scanning a QR Code
-![Scanning QR Code](screenshots/win_scanQR.png)
+The clients use fresh X25519 keys, HKDF-SHA256 and ChaCha20-Poly1305 over a WebRTC DataChannel. Messages, attachments, filenames and reactions are encrypted on the devices. The invitation service helps peers connect. When TURN relays traffic, it carries ciphertext. The service and relay can still observe network metadata such as IP addresses and timing. A direct connection can reveal your IP address to the other person.
 
-Scan the QR code or enter the received offer created by your peer. The app will automatically establish a secure peer-to-peer connection.
+The browser runs code delivered by the website, so you must trust the site and both devices. ZeroID keeps no recoverable chat history. Clearing the chat cannot remove saved copies, screenshots or every trace in operating system memory. Windows can block some capture methods. A browser cannot reliably prevent screen recording.
 
-### Sending the Answer
-![Sending the Answer](screenshots/win_generate_answer.png)
+Read the [protocol specification](docs/DESKTOP_PROTOCOL.md), [security model](docs/SECURITY.md) and [known limits](docs/ROADMAP.md).
 
-After scanning the QR code or entering the offer, the app will automatically generate a response message with the encrypted answer. Send it to the peer who invited you.
+## Build and contribute
 
-### 🔐 Fingerprint Verification
-![Fingerprint Verification](screenshots/win_check_fingerprint.png)
+Use Node.js 24, stable Rust and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). From the repository root, run `npm ci`, then `npm run tauri dev` for desktop development or `npm run tauri build` for a desktop build.
 
-After the connection is established, compare the security fingerprints (SAS) with your peer. If they match, the connection is protected from "man-in-the-middle" attacks.
+The web client uses the same [Rust protocol](crates/ssc-protocol) through WebAssembly.
 
-### 💬 Secure Chat
-![Main Chat](screenshots/win_chat.png)
-![Android](screenshots/android_chat.png)
-
-Now you can chat in absolutely secure mode! All messages are end-to-end encrypted using ChaCha20-Poly1305. No servers, no message history.
-
-### 🔌 Disconnect
-![Disconnect](screenshots/android_disconnect.png)
-
-End the session with a single click. The session clears its application state and drops its key objects; memory-erasure limits are described below.
-
-ZeroID is also available on mobile devices with the same level of security and ease of use.
-
-## Tech Stack 🛠️
-
-### Frontend 🌐
-
-- [React](https://react.dev/) (TypeScript)
-- [Radix UI](https://www.radix-ui.com/) - UI components and hooks
-- [Tailwind CSS](https://tailwindcss.com/) - styling
-- [Vite](https://vitejs.dev/) - build tool
-- [React Router](https://reactrouter.com/) - routing
-- [React Hook Form](https://react-hook-form.com/) - form management
-- [TanStack Query](https://tanstack.com/query) - state management
-- FSD architecture
-
-### Backend (Core) ⚙️
-
-- [Rust](https://www.rust-lang.org/) - systems programming language
-- [WebRTC](https://webrtc.org/) - peer-to-peer connections
-- [x25519-dalek](https://docs.rs/x25519-dalek/) - ephemeral X25519 ECDH
-- [ChaCha20-Poly1305](https://github.com/RustCrypto/AEADs) - authenticated encryption
-- [HKDF](https://github.com/RustCrypto/KDFs) - key derivation
-- [Tauri](https://tauri.app/) - desktop application framework
-- [Tokio](https://tokio.rs/) - async runtime
-- [Serde](https://serde.rs/) - serialization/deserialization
-
-## Connection and activation
-
-### Temporary browser chats
-
-The browser application is built separately from `web/` and shares the exact Rust v3
-protocol with the desktop client through `crates/ssc-protocol`. It supports two people,
-text messages and mandatory comparison of the complete verification code. Guests need
-neither an installation nor a permanent TURN activation code.
-
-Create a temporary invitation in the browser, or choose **Временный чат без установки**
-in the updated desktop client. The invitation can be claimed for five minutes. A room
-ends after one hour or when a participant leaves; refreshing the browser does not restore
-its history. Browser room capabilities, keys and messages are not written to Web Storage.
-This does not guarantee forensic erasure or deletion of a peer's copies.
-
-The page assumes trust in the server publishing its JavaScript/WASM, the browser and the
-device. A compromised publisher can replace the code before encryption. There are no
-third-party scripts, analytics or service worker in the first web version.
-
-Build with Node24, Rust's `wasm32-unknown-unknown` target and `wasm-bindgen-cli 0.2.130`:
-`npm run web:build`. The generated web archive contains only public static assets; no
-activation profiles, credentials, source maps or private deployment files are included.
-See [web build and browser checks](web/README.md) for the precise automated matrix.
-Playwright WebKit/mobile emulation is not acceptance on a physical Safari/iPhone device.
-
-The default **Automatic** connection mode uses STUN and direct connections until this
-installation is activated. No project TURN access is required to create or accept a chat
-invitation. In Settings, choose **Custom servers** to use your own TURN, including an open
-server you trust; the application does not select a public TURN provider for you.
-
-To enable the project's TURN in an already installed copy, obtain a one-use activation
-code from the operator, open **Settings → Activation**, paste it and select **Activate**.
-The code expires seven days after issuance and activates one installation. A lost reply
-can be retried with the same code on the same installation. Activation applies to the
-next connection and preserves custom server settings and the current chat.
-
-Personal installers still activate automatically. Updates preserve the installation's
-access key. An activated installation reports credential-service errors explicitly;
-revocation is not bypassed by silently reverting to an unactivated connection mode.
-
-## Key Security Aspects 🔒
-
-Desktop protocol v3 uses a committed X25519 exchange: each participant fixes its fresh
-public key and random nonce before either reveals them. The role-ordered transcript and
-connection ID bind directional HKDF keys and the 12-character SAS. Both people must compare
-the complete code through a trusted channel and confirm it before messages can flow.
-A malicious pairing server can still deny service, observe SDP/ICE metadata, or replace
-signaling; skipping SAS comparison removes the protection against impersonation.
-
-ChaCha20-Poly1305 authenticates message headers, with separate directional keys, increasing
-sequence numbers, replay rejection and overflow checks. Invitations, decompression, incoming
-frames and incomplete messages have size limits. A closed or replaced session rejects late
-callbacks and clears its application state.
-
-The X25519 provider wipes its owned private/shared-secret storage on drop. App-owned key
-output and seed buffers use zeroization; AEAD objects wipe their owned keys. This is partial
-memory hygiene: HKDF internals, compiler temporaries, WebView/JavaScript strings, clipboard,
-swap and crash dumps are not guaranteed to be erased. Disconnecting is not forensic erasure.
-TURN credentials saved in Settings remain in localStorage and rely on local account security.
-
-See [the exact wire protocol and checks](docs/DESKTOP_PROTOCOL.md) and
-[dependency security policy](docs/SECURITY.md). Local tests do not certify arbitrary NAT/TURN
-routes, Windows/macOS builds, or the security of a deployed host.
-
-## Project Structure 📂
-
-```
-src/
-├── App.css
-├── App.tsx
-├── components/
-│   ├── FingerprintModal.tsx
-│   └── ui/ (interface components)
-├── hooks/
-│   ├── use-mobile.tsx
-│   └── use-toast.ts
-├── lib/
-│   └── utils.ts
-├── main.tsx
-└── pages/
-    ├── Chat.tsx
-    ├── GenerateQR.tsx
-    ├── Index.tsx
-    ├── NotFound.tsx
-    ├── ScanQR.tsx
-    └── Welcome.tsx
-
-Core:
-src/
-├── lib.rs
-├── main.rs
-├── signaling.rs
-└── webrtc_peer.rs
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+npm run web:build
 ```
 
-## Build and Run 🚧
+See [web development and tests](web/README.md) for the room service and origin configuration. The static build alone cannot create rooms.
 
-To build the application, you need to install [Tauri prerequisites](https://tauri.app/start/prerequisites/).
+Before submitting changes, run `npm run lint`, `npm test` and the relevant Rust tests.
 
-**Build commands:**
-
-```bash
-make build             # for Linux/macOS/Windows
-make build-ios         # iOS (coming soon)
-make build-android     # Android (coming soon)
+```sh
+cargo test --locked --manifest-path crates/ssc-protocol/Cargo.toml
+cargo test --locked --manifest-path src-tauri/Cargo.toml --lib
 ```
-
-After building, the application runs locally. No additional deployment is required.
-
-## Security 🔑
-
-ZeroID implements the following approaches to ensure confidentiality and security:
-
-- 🔐 **End-to-End Encryption** using ChaCha20-Poly1305.
-- 🔑 **Key Exchange** based on ECDH algorithm (X25519).
-- 📱 **SAS (Short Authentication String)** for secure connection verification.
-- 📵 **No Message History Storage** — data exists only on users' devices.
-
-## Future Plans 📅
-
-- 📢 Group chats
-- 📁 File transfer
-- 🎙️ Voice and video messages
-- 📱 Mobile platform support (Android and iOS)
-
-## Contributing 🤝
-
-ZeroID is open to community contributions.
-
-- Rust code should follow Rust standards.
-- Frontend uses Feature-Sliced Design (FSD) approach.
-- Before submitting a PR, ensure the code is clean and well-commented.
-
----
-
-ZeroID is your right to privacy and security on the web!
