@@ -29,7 +29,8 @@ Local patch (all other production source is unchanged):
 2. `src/curve/named_curve.rs`: use the new `Generate::try_generate` system RNG
    API for P-256/P-384; propagate entropy failure. Encode public keys through
    `to_sec1_bytes`, preserving the original uncompressed SEC1 wire format.
-   X25519 and its RNG are unchanged.
+   X25519 uses x25519-dalek 3 with curve25519-dalek 5.1 or later.
+   The system RNG still supplies 32 bytes and entropy errors propagate.
 3. `src/prf/mod.rs`: validate and decode the peer's SEC1 bytes directly through
    the new `PublicKey::from_sec1_bytes` API, then call the same ECDH operation.
    Curve validation remains mandatory. Ring-based certificate signatures,

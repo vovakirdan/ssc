@@ -1,5 +1,5 @@
 use p256::elliptic_curve::Generate;
-use rand_core::OsRng; // requires 'getrandom' feature
+use rand_core::{OsRng, RngCore};
 
 use crate::error::*;
 
@@ -57,7 +57,11 @@ fn elliptic_curve_keypair(curve: NamedCurve) -> Result<NamedCurveKeypair> {
             )
         }
         NamedCurve::X25519 => {
-            let secret_key = x25519_dalek::StaticSecret::random_from_rng(OsRng);
+            let mut seed = zeroize::Zeroizing::new([0u8; 32]);
+            OsRng
+                .try_fill_bytes(&mut *seed)
+                .map_err(|_| Error::Other("Failed to generate X25519 key".into()))?;
+            let secret_key = x25519_dalek::StaticSecret::from(*seed);
             let public_key = x25519_dalek::PublicKey::from(&secret_key);
             (
                 public_key.as_bytes().to_vec(),
